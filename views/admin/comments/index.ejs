@@ -1,0 +1,138 @@
+<div id="admin-content">
+      <div class="container">
+          <div class="row">
+              <div class="col-md-12">
+                  <h1 class="admin-heading"><i class="fa fa-comments"></i> Comments Management</h1>
+              </div>
+              <div id="commentdata">
+
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <div class="modal" id="commentModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="commentModalLabel"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="commentmodalBody">
+  
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+       
+      </div>
+    </div>
+  </div>
+</div>
+    
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/tabulator-tables@6.0.0/dist/js/tabulator.min.js"></script>
+
+
+ <script>
+    const tableData = <%- JSON.stringify(comments) %>
+    console.log(tableData);
+
+    var table = new Tabulator("#commentdata", {
+    data:tableData,           //load row data from array
+    layout:"fitColumns",      //fit columns to width of table
+    pagination:"local",       //paginate the data
+    paginationSize:10,         //allow 7 rows per page of data
+    paginationSelector:[10,15,20,30,40] ,//display count of paginated rows in footer
+   
+    columns:[ 
+        {title:"S.NO" , formatter:"rownum", width:100, hozAlign:"center" } ,               
+        {title:"article", field:"article.title",headerFilter:"input"},
+        {title:"content", field:"content",headerFilter:"input"},
+        {title:"name", field:"name",headerFilter:"input"},
+        {title:"Date", field:"createdAt",headerFilter:"input",
+      
+            formatter:function(cell,formatterParams,onRendered){
+                var date = new Date(cell.getValue());
+                return date.toLocaleString();
+            }
+        },
+        {title:"status", field:"status",headerFilter:"input"},
+        
+        {title:"", formatter : function(cell, formatterParams, onRendered){
+           return `
+          <button class="btn btn-sm btn-danger mx-2"
+          onclick="viewcomment('${cell.getData()._id}')">
+          <i class="fa fa-eye"></i> View
+          </button>
+
+          <button class="btn btn-sm btn-danger" onclick="deletecomment('${cell.getData()._id}')">
+          <i class="fa fa-trash-o"></i>
+          </button>`;
+
+        }}
+    ],
+
+});
+
+function viewcomment(id){
+  const comment=tableData.find(comment => comment._id === id);
+const html = `
+  <p><b>Comment:</b> ${comment.content}</p>
+  <select class="form-control" onchange="updatestatus('${comment._id}', this.value)">
+    <option value="pending" ${comment.status === "pending" ? "selected" : ""}>
+      Pending
+    </option>
+    <option value="approved" ${comment.status === "approved" ? "selected" : ""}>
+      Approved
+    </option>
+    <option value="rejected" ${comment.status === "rejected" ? "selected" : ""}>
+      Rejected
+    </option>
+  </select>
+`;
+
+  const modal=new bootstrap.Modal(document.getElementById('commentModal'))
+  document.getElementById('commentModalLabel').innerHTML=`comment by :${comment.name}`
+  const modalBody=document.getElementById('commentmodalBody')
+  modalBody.innerHTML=html;
+  modal.show();
+
+}
+
+async function updatestatus(id, status) {
+  try {
+const response = await fetch(window.location.origin + `/admin/comment-status/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ status })
+    });
+
+    const data = await response.json();
+    console.log(data);
+    if (data.success) {
+      window.location.reload();
+    }
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+async function deletecomment(id){
+  if(confirm("are you sure you want to delete this articles?")){
+   const Response =await fetch(`/admin/delete-comment/${id}`,{
+     method:"delete"
+   })
+   if(Response.ok){
+     window.location.reload()
+   }
+   
+   
+};
+}
+</script>
+
+<%- contentFor('pageSectionA') %>
+  <link href="https://unpkg.com/tabulator-tables@6.0.0/dist/css/tabulator.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">

@@ -1,0 +1,10 @@
+ <!-- post-container -->
+                <div class="post-container">
+                  
+                    <h2 class="page-heading">
+                      caegory:
+                      <%= category.name %>
+                    </h2>
+                  
+                <%- include("./partials/view.ejs",{news: paginatenews.data}) %>
+                </div><!-- /post-container -->

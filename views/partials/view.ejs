@@ -1,0 +1,100 @@
+  <!--  -->
+   <% if (news && news.length > 0) { %>
+        <% news.forEach(function (newsItem) { %>
+            <div class="post-content">
+                <div class="row">
+                    <!-- IMAGE -->
+                    <div class="col-md-4">
+                        <a class="post-img" href="/single/<%= newsItem._id %>">
+                            <img 
+                                src="/uploads/<%= newsItem.image %>" 
+                                alt="<%= newsItem.title %>" 
+                                class="img-fluid"
+                            />
+                        </a>
+                    </div>
+                    <!-- CONTENT -->
+                    <div class="col-md-8">
+                        <div class="inner-content clearfix">
+                            <!-- TITLE -->
+                            <h3>
+                                <a href="/single/<%= newsItem._id %>">
+                                    <%= newsItem.title %>
+                                </a>
+                            </h3>
+                            <!-- META INFO -->
+                            <div class="post-information">
+                                <!-- CATEGORY -->
+                                <span>
+                                    <i class="fa fa-tags"></i>
+                               <a href="/category/<%= newsItem.category.slug %>">
+                                        <%= newsItem.category.name %>
+                                    </a>
+                                </span>
+                                <!-- AUTHOR -->
+                                <span>
+                                    <i class="fa fa-user"></i>
+                                    <a href="/author/<%= newsItem.author._id %>">
+
+                                        <%= newsItem.author.fullname %>
+                                    </a>
+                                </span>
+                                <!-- DATE -->
+                                <span>
+                                    <i class="fa fa-calendar"></i>
+                                    <%= newsItem.createdAt.toDateString() %>
+                                </span>
+                            </div>
+                            <!-- DESCRIPTION -->
+                            <!-- <p class="description">
+                                <%- newsItem.content.substring(0, 150) %>
+                            </p>
+                            READ MORE -->
+                            <a 
+                                class="read-more pull-right" 
+                                href="/single/<%= newsItem._id %>">
+                                Read More
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    <% } else { %>
+        <p>No news found.</p>
+    <% } %>
+
+    
+
+<% function buildQuery(query, page) { 
+     const params = new URLSearchParams(query);
+    params.set("page", page);
+   return "?" + params.toString();
+} %>
+
+<!-- /POST CONTAINER -->
+<% if (paginatenews.totalPages > 1) { %>
+<nav aria-label="Page navigation">
+  <ul class="pagination justify-content-center">
+
+    <!-- Previous -->
+    <li class="page-item <%= !paginatenews.hasPrevPage ? 'disabled' : '' %>">
+     <a class="page-link" href="<%= buildQuery(query, paginatenews.prevPage) %>">Previous</a>
+    </li>
+
+    <!-- Page Numbers -->
+    <% for (let i = 1; i <= paginatenews.totalPages; i++) { %>
+      <li class="page-item <%= paginatenews.currentPage === i ? 'active' : '' %>">
+        <a class="page-link" href="<%= buildQuery(query, i) %>"><%= i %></a>
+      </li>
+    <% } %>
+
+    <!-- Next -->
+    <li class="page-item <%= !paginatenews.hasNextPage ? 'disabled' : '' %>">
+      <a class="page-link" href="<%= buildQuery(query, paginatenews.nextPage) %>">Next</a>
+    </li>
+
+  </ul>
+</nav>
+<% } %>
+

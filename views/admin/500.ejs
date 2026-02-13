@@ -1,0 +1,33 @@
+<div id="admin-content">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-12 text-center">
+        <h1 class="admin-heading text-danger">500 - Server Error</h1>
+      </div>
+
+      <div class="col-md-8 mx-auto">
+        <div class="card">
+          <h5 class="card-header text-center bg-danger text-white">
+            Something went wrong
+          </h5>
+
+          <div class="card-body">
+            <p class="text-center"><%= messages %></p>
+
+            <hr>
+
+            <h5>Stack Trace:</h5>
+            <pre style="text-align:left; background:#f8d7da; padding:15px; border-radius:5px;">
+           <%= stack %>
+            </pre>
+
+            <div class="text-center">
+              <a href="/admin/dashboard" class="btn btn-dark">Go to Dashboard</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

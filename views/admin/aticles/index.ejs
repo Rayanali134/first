@@ -1,0 +1,79 @@
+<div id="admin-content">
+      <div class="container">
+          <div class="row">
+              <div class="col-md-10">
+                  <h1 class="admin-heading"><i class="fa fa-file-text"></i> All Articles</h1>
+              </div>
+              <div class="col-md-2">
+                  <a class="add-new" href="/admin/add-article">Add New Article</a>
+              </div>
+              <div class="col-md-12">
+                 <div id="articlesTable"></div>
+              </div>
+          </div>
+      </div>
+  </div>
+
+
+  
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/tabulator-tables@6.0.0/dist/js/tabulator.min.js"></script>
+
+
+ <script>
+    const tableData = <%- JSON.stringify(articles) %>
+    console.log(tableData);
+
+    var table = new Tabulator("#articlesTable", {
+    data:tableData,           //load row data from array
+    layout:"fitColumns",      //fit columns to width of table
+    pagination:"local",       //paginate the data
+    paginationSize:10,         //allow 7 rows per page of data
+    paginationSelector:[10,15,20,30,40] ,//display count of paginated rows in footer
+   
+    columns:[ 
+        {title:"S.NO" , formatter:"rownum", width:100, hozAlign:"center" } ,               
+        {title:"Title", field:"title",headerFilter:"input"},
+
+        {title:"Category", field:"category.name",headerFilter:"input"},
+        {title:"AUTHOR", field:"author.fullname",headerFilter:"input"},
+        {title:"Date", field:"createdAt",headerFilter:"input",
+            formatter:function(cell,formatterParams,onRendered){
+                var date = new Date(cell.getValue());
+                return date.toLocaleString();
+            }
+        },
+/*************  ✨ Windsurf Command ⭐  *************/
+      // /   {title:"Role", field:"role", headerFilter:"input"},
+        {title:"", formatter : function(cell, formatterParams, onRendered){
+           return `
+<a class="btn btn-smbtn-danger mx-2" href="/admin/update-article/${cell.getData()._id}">
+  <i class="fa fa-edit"></i>
+</a>
+
+<button class="btn btn-sm btn-danger" onclick="deletearticles('${cell.getData()._id}')">
+  <i class="fa fa-trash-o"></i>
+</button>`;
+
+        }}
+    ],
+
+});
+
+async function deletearticles(id){
+  if(confirm("are you sure you want to delete this articles?")){
+   const Response =await fetch(`/admin/delete-article/${id}`,{
+     method:"delete"
+   })
+   if(Response.ok){
+     window.location.reload()
+   }
+   
+   
+};
+}
+</script>
+
+<%- contentFor('pageSectionA') %>
+  <link href="https://unpkg.com/tabulator-tables@6.0.0/dist/css/tabulator.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
