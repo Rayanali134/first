@@ -9,7 +9,7 @@ const fs=require("fs");
 const newsModel = require("../models/News");
 const categoryModel = require("../models/Category");
 const settingsModel = require("../models/Settings");    
-const throwError = require("../utils/error");
+const throwError = require("../views/utils/error");
 
 
 const login = (req, res) => {
@@ -20,43 +20,56 @@ const login = (req, res) => {
 };
 
 
-const adminlogin = async (req, res,next) => {
- const error=validationResult(req);
-if(!error.isEmpty()){
- return res.render("admin/login", {
-      layout: false,
-      errors:error.array()
-  });
-}
+const adminlogin = async (req, res, next) => {
+    const error = validationResult(req);
+    if (!error.isEmpty()) {
+        return res.render("admin/login", {
+            layout: false,
+            errors: error.array()
+        });
+    }
+
     const { username, password } = req.body;
+    console.log("FORM DATA:", req.body);
+
     try {
-        const user = await userModel.findOne({ username });
+        const user = await userModel.findOne({ username: username });
+
+
+        console.log("DB USER:", user);
+
         if (!user) {
             return res.status(400).send("User not found");
         }
+
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
             return res.status(400).send("Incorrect password");
         }
+
         const jwtdata = {
             id: user._id,
             name: user.fullname,
             role: user.role
         };
-        const token = jwt.sign(
-            jwtdata,
-            process.env.JWT_SECRET,
-            { expiresIn: "1h" }
-        );
+
+        const token = jwt.sign(jwtdata, process.env.JWT_SECRET, {
+            expiresIn: "1h"
+        });
+
         res.cookie("token", token, {
             httpOnly: true,
+            sameSite: "lax",
+            secure: false,
             maxAge: 60 * 60 * 1000
         });
-    res.redirect("/admin/dashboard");
+
+        res.redirect("/admin/dashboard");
     } catch (error) {
         next(error);
+    }
 };
-}
+
 const logout = async (req, res) => {
     res.clearCookie('token');
     res.redirect("/admin");
@@ -157,6 +170,7 @@ const dashboard = async (req, res,next) => {
              });
         }
         await userModel.create(req.body);
+
         res.redirect("/admin/user");
     }
 

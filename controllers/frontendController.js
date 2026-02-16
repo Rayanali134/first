@@ -4,18 +4,25 @@ const categoryModel = require("../models/Category");
 const commentModel = require("../models/Comment");
 const newsModel = require("../models/News");
 const userModel = require("../models/User");
-const paginate=require("../utils/isPagination")
-const throwError=require("../utils/error")
+const paginate=require("../views/utils/isPagination")
+const throwError=require("../views/utils/error")
 /* ================= HOME ================= */
 const index = async (req, res) => {
-
-  const paginatenews=await paginate(newsModel, {}, req.query,{
-     populate:[
-       {path:"category",select:"name slug"},
-       {path:"author",select:"fullname"}
+  const paginatenews = await paginate(
+  newsModel,
+  {},
+  req.query,
+  {
+    populate: [
+      { path: "category", select: "name slug" },
+      { path: "author", select: "fullname" }
     ],
     sort:{createdAt:-1}
-  })
+  }
+);
+
+
+  
   // res.json(paginatenews )
   res.render("index", { paginatenews, query: req.query });
 };

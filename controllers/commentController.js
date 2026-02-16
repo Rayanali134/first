@@ -1,5 +1,5 @@
 const commentModel=require("../models/Comment");
-const utils=require("../utils/error");
+const throwError = require("../views/utils/error");
 const newsModel = require("../models/News");
 const allcomment = async (req, res, next) => {
   try {

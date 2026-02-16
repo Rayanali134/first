@@ -2,7 +2,7 @@ const categoryModel = require("../models/Category");
 const newsModel = require("../models/News");
 const fs = require("fs");
 const path = require("path");
-const throwError = require("../utils/error");
+const throwError = require("../views/utils/error");
 const { validationResult } = require("express-validator");
 /* =======================
    ALL ARTICLES

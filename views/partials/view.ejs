@@ -27,18 +27,26 @@
                                 <!-- CATEGORY -->
                                 <span>
                                     <i class="fa fa-tags"></i>
-                               <a href="/category/<%= newsItem.category.slug %>">
-                                        <%= newsItem.category.name %>
-                                    </a>
+                                <% if(newsItem.category){ %>
+                                <a href="/category/<%= newsItem.category.slug %>">
+                                <%= newsItem.category.name %>
+                                </a>
+                                <% } %>
                                 </span>
                                 <!-- AUTHOR -->
                                 <span>
-                                    <i class="fa fa-user"></i>
-                                    <a href="/author/<%= newsItem.author._id %>">
+                                <i class="fa fa-user"></i>
 
-                                        <%= newsItem.author.fullname %>
-                                    </a>
+                                <% if (newsItem.author) { %>
+                                <a href="/author/<%= newsItem.author._id %>">
+                                <%= newsItem.author.fullname %>
+                                </a>
+                                <% } else { %>
+                                <span>Unknown Author</span>
+                                <% } %>
+
                                 </span>
+
                                 <!-- DATE -->
                                 <span>
                                     <i class="fa fa-calendar"></i>
